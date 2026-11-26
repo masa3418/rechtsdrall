@@ -1,0 +1,12 @@
+# lokale Werkzeug-Einstellungen
+.claude/
+
+# Betriebssystem / Editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Offline-Fassung (entsteht mit node tools/pack.js)
+dist/

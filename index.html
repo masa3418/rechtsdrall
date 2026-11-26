@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rechtsdrall</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#241812">
+<style>
+  :root {
+    --bg: #1a1310; --panel: rgba(28, 22, 20, .93); --panel2: #34281f; --line: #57443a;
+    --text: #f6efe6; --muted: #b9a999; --accent: #e2452f; --accent2: #ff8a5c; --blue: #2f76e6; --good: #3ddc84; --gold: #ffd166;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html[lang=en] [data-lang=de], html[lang=de] [data-lang=en] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 16px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; overflow: hidden; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 18px; cursor: pointer; touch-action: manipulation; }
+  button:hover { filter: brightness(1.18); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button.primary { background: linear-gradient(#f05a3c, #c93a22); border-color: #ff9c7c; font-weight: 700; }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: .4; cursor: default; filter: none; }
+  a { color: var(--accent2); }
+  .hidden { display: none !important; }
+
+  /* ---------- Kopfzeile im Spiel */
+  #hud { position: fixed; left: 0; right: 0; top: 0; height: 56px; display: flex; align-items: center; gap: 10px;
+    padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); padding-top: env(safe-area-inset-top);
+    background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.25)); z-index: 5; }
+  #hud button { padding: 6px 12px; border-radius: 10px; font-size: 18px; line-height: 1; min-width: 42px; height: 40px; }
+  #hLevel { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  #hLevel small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  #hTime { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; min-width: 76px; text-align: right; }
+  #hTries { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  /* Drallanzeige: Stufe als Zahl, darunter ein Balken, der mit dem Tempo ausschlägt (rechts rot, links blau) */
+  .spin { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 104px; }
+  .spin-n { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .spin-n.r { color: #ff9c8a; } .spin-n.l { color: #9cc4ff; } .spin-n.z { color: var(--muted); }
+  .spin-bar { position: relative; width: 100px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .spin-bar i { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--accent); }
+  .spin-bar b { position: absolute; top: -2px; bottom: -2px; left: calc(50% - 1px); width: 2px; background: #fff; opacity: .7; }
+  #hint { position: fixed; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); text-align: center; pointer-events: none; z-index: 4;
+    font-weight: 600; text-shadow: 0 2px 6px #000; padding: 0 16px; transition: opacity .3s; }
+  @media (max-width: 520px) { #hTries { display: none; } #hLevel small { display: none; } .spin { min-width: 84px; } .spin-bar { width: 80px; } #hTime { font-size: 20px; min-width: 66px; } }
+
+  /* ---------- Fenster */
+  .screen { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 10; padding: 14px;
+    padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom));
+    background: rgba(10, 7, 6, .55); overflow: auto; -webkit-user-select: text; user-select: text; }
+  .screen.on { display: flex; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; width: min(560px, 100%);
+    max-height: 100%; overflow: auto; box-shadow: 0 18px 60px rgba(0,0,0,.5); }
+  .card.wide { width: min(760px, 100%); }
+  .card h2 { margin: 0 0 12px; font-size: 22px; }
+  .card h3 { margin: 18px 0 6px; font-size: 16px; color: var(--accent2); }
+  .card p { margin: 6px 0 10px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row.end { justify-content: flex-end; margin-top: 16px; }
+  .row.center { justify-content: center; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  /* Titel */
+  #scTitle { background: rgba(10, 7, 6, .42); }
+  #scTitle .card { text-align: center; background: rgba(28, 22, 20, .86); }
+  #logo { font-size: clamp(34px, 9vw, 60px); font-weight: 900; letter-spacing: .01em; margin: 0 0 clamp(20px, 5vw, 34px); white-space: nowrap; line-height: 1.3; }
+  #logo span { display: inline-block; transform-origin: 50% 80%; }
+  #logo span.r { color: var(--accent); }
+  .tag { color: var(--muted); margin: 0 0 18px; }
+  .menu { display: flex; flex-direction: column; gap: 10px; align-items: stretch; max-width: 300px; margin: 0 auto; }
+  .menu button { font-size: 18px; padding: 12px 18px; }
+  .foot { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+  /* Levelwahl */
+  .world { margin: 14px 0 4px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .world b { font-size: 17px; }
+  .lv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .lv { padding: 8px 4px 6px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 86px; }
+  .lv .n { font-size: 20px; font-weight: 800; }
+  .lv .nm { font-size: 11px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lv .st { font-size: 14px; letter-spacing: 1px; color: #6b5a4c; }
+  .lv .st b { color: var(--gold); font-weight: 400; }
+  .lv .bt { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lv.done { border-color: #7c6a3a; }
+  @media (max-width: 420px) { .lv .nm { display: none; } .lv { min-height: 74px; } }
+
+  /* Neuheiten-Karte und Anleitung */
+  .feat { display: flex; gap: 14px; align-items: flex-start; margin: 12px 0; }
+  .feat canvas { width: 64px; height: 64px; flex: none; border-radius: 10px; }
+  .feat b { display: block; margin-bottom: 2px; }
+  table.keys { border-collapse: collapse; width: 100%; }
+  table.keys td { padding: 5px 8px 5px 0; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,.07); }
+  table.keys td:first-child { white-space: nowrap; color: var(--accent2); font-weight: 600; }
+  kbd { display: inline-block; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: #2a201a; font: inherit; font-size: 13px; }
+
+  /* Ergebnis */
+  #scResult .card { text-align: center; }
+  #rStars { font-size: 54px; letter-spacing: 6px; line-height: 1.1; color: #5a4a3e; margin: 4px 0; }
+  #rStars span { display: inline-block; transition: transform .25s, color .25s; }
+  #rStars span.on { color: var(--gold); transform: scale(1.18); text-shadow: 0 0 18px rgba(255, 209, 102, .6); }
+  #rTime { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #rNew { color: var(--good); font-weight: 700; min-height: 1.5em; }
+  .pars { display: inline-grid; grid-template-columns: auto auto; gap: 2px 14px; text-align: left; margin: 8px auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pars .ok { color: var(--text); }
+
+  /* Einstellungen */
+  .set-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.07); flex-wrap: wrap; }
+  .set-row > div:first-child { flex: 1; min-width: 180px; }
+  .set-d { color: var(--muted); font-size: 13px; }
+  input[type=range] { width: 160px; accent-color: var(--accent); }
+  input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); }
+  .set-special { border: 1px dashed #8a3a35; border-radius: 12px; padding: 4px 12px; margin-top: 14px; }
+  .set-special .set-row:last-child { border-bottom: 0; }
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Spielfeld" data-en-aria-label="Playing field"></canvas>
+
+<!-- Kopfzeile im Spiel -->
+<header id="hud" class="hidden">
+  <button id="bPause" title="Pause (Esc)" data-en-title="Pause (Esc)" aria-label="Pause">☰</button>
+  <button id="bRetry" title="Neuer Versuch (R)" data-en-title="New attempt (R)" aria-label="Neuer Versuch" data-en-aria-label="New attempt">↺</button>
+  <div id="hLevel"></div>
+  <div id="hTries"></div>
+  <div class="spin" title="Drall: Stufe und – je schneller die Kugel rollt – wie stark er gerade zieht" data-en-title="Spin: its level and – the faster the ball rolls – how hard it is pulling right now">
+    <span class="spin-n" id="hSpinN"></span>
+    <div class="spin-bar"><i id="hSpinFill"></i><b></b></div>
+  </div>
+  <div id="hTime">0,00</div>
+</header>
+<div id="hint" class="hidden"></div>
+
+<!-- Hauptmenü -->
+<section class="screen" id="scTitle">
+  <div class="card">
+    <h1 id="logo" aria-label="Rechtsdrall"></h1>
+    <p class="tag" data-en="The ball always pulls to the right. Get it to the goal anyway.">Die Kugel zieht immer nach rechts. Bring sie trotzdem ins Ziel.</p>
+    <div class="menu">
+      <button class="primary" id="bPlay"></button>
+      <button id="bLevels" data-en="Levels">Level</button>
+      <button id="bHelp" data-en="How to play">Anleitung</button>
+      <button id="bSettings" data-en="Settings">Einstellungen</button>
+    </div>
+    <div class="foot">
+      <span class="muted small">★ <span id="tStars"></span></span>
+      <button class="ghost small" id="bLang">🌐 <span id="bLangLbl"></span></button>
+      <span class="muted small">v<span class="ver"></span></span>
+    </div>
+  </div>
+</section>
+
+<!-- Levelwahl -->
+<section class="screen" id="scLevels">
+  <div class="card wide">
+    <h2 data-en="Levels">Level</h2>
+    <div id="lvList"></div>
+    <div class="row end"><button data-close data-en="Back">Zurück</button></div>
+  </div>
+</section>
+
+<!-- Neuheiten vor einem Level -->
+<section class="screen" id="scIntro">
+  <div class="card">
+    <h2 id="iTitle"></h2>
+    <div id="iBody"></div>
+    <div class="row end"><button class="primary" id="bIntroGo" data-en="Let’s go">Los geht’s</button></div>
+  </div>
+</section>
+
+<!-- Pause -->
+<section class="screen" id="scPause">
+  <div class="card" style="text-align:center">
+    <h2 data-en="Paused">Pause</h2>
+    <p class="muted" id="pLevel"></p>
+    <div class="menu">
+      <button class="primary" id="bResume" data-en="Continue">Weiter</button>
+      <button id="bRestart" data-en="New attempt">Neuer Versuch</button>
+      <button id="bPauseHelp" data-en="How to play">Anleitung</button>
+      <button id="bPauseSettings" data-en="Settings">Einstellungen</button>
+      <button id="bQuit" data-en="Back to the levels">Zur Levelwahl</button>
+    </div>
+  </div>
+</section>
+
+<!-- Ergebnis -->
+<section class="screen" id="scResult">
+  <div class="card">
+    <div class="muted" id="rLevel"></div>
+    <h2 data-en="Goal!">Ziel!</h2>
+    <div id="rStars" aria-hidden="true"><span>★</span><span>★</span><span>★</span></div>
+    <div id="rTime"></div>
+    <div id="rNew"></div>
+    <div class="pars" id="rPars"></div>
+    <div class="muted small" id="rTries"></div>
+    <div class="row center" style="margin-top:16px">
+      <button id="bAgain" data-en="Again">Nochmal</button>
+      <button id="bResLevels" data-en="Levels">Level</button>
+      <button class="primary" id="bNext" data-en="Next level">Nächstes Level</button>
+    </div>
+  </div>
+</section>
+
+<!-- Anleitung -->
+<section class="screen" id="scHelp">
+  <div class="card wide">
+    <h2 data-en="How to play">Anleitung</h2>
+    <p data-lang="de">Du lenkst eine Kugel von oben gesehen über ein Spielfeld. Sie hat <b>Drall</b>: Beim Rollen zieht sie nach rechts – je schneller, desto stärker. Bring sie zum grünen <b>Zielfeld</b>, so schnell du kannst. Geht die Kugel verloren, beginnt der Versuch sofort neu; die Zeit zählt nur für den Versuch, der ankommt.</p>
+    <p data-lang="en">You steer a ball across a playing field seen from above. It has <b>spin</b>: as it rolls it pulls to the right – the faster, the stronger. Get it to the green <b>goal</b> as fast as you can. If the ball is lost, the attempt restarts at once; only the attempt that arrives is timed.</p>
+    <h3 data-en="Controls">Steuerung</h3>
+    <table class="keys">
+      <tr><td data-en="Keyboard">Tastatur</td><td data-en="<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> push the ball in that direction. <kbd>R</kbd> new attempt, <kbd>Esc</kbd> pause."><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> oder <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> schieben die Kugel in diese Richtung. <kbd>R</kbd> neuer Versuch, <kbd>Esc</kbd> Pause.</td></tr>
+      <tr><td data-en="Finger / mouse">Finger / Maus</td><td data-en="Touch down anywhere and drag: the further you drag, the harder the push. The control circle appears where you touch down.">Irgendwo aufsetzen und ziehen: Je weiter du ziehst, desto kräftiger der Schub. Der Steuerkreis entsteht dort, wo du aufsetzt.</td></tr>
+      <tr><td>Gamepad</td><td data-en="Left stick or d-pad. Start = pause, Y = new attempt.">Linker Knüppel oder Steuerkreuz. Start = Pause, Y = neuer Versuch.</td></tr>
+    </table>
+    <h3 data-en="The spin">Der Drall</h3>
+    <p data-lang="de">Oben siehst du die <b>Drallstufe</b> (↻ rechts, ↺ links) und einen Balken, der mit dem Tempo ausschlägt. Die Kugel zeigt dasselbe: rote Wirbelarme für Rechtsdrall, blaue für Linksdrall, je Stufe ein Arm. Wer langsam rollt, hat die Kugel im Griff; wer schnell rollt, ist früher im Ziel.</p>
+    <p data-lang="en">At the top you see the <b>spin level</b> (↻ right, ↺ left) and a bar that swings with your speed. The ball shows the same: red swirl arms for right spin, blue for left spin, one arm per level. Roll slowly and you are in control; roll fast and you get there sooner.</p>
+    <h3 data-en="Fields">Felder</h3>
+    <div id="helpFeats"></div>
+    <h3 data-en="Stars">Sterne</h3>
+    <p data-lang="de">Ein Stern fürs Ankommen, zwei und drei Sterne für gute Zeiten – die Vorgaben stehen im Ergebnis jedes Levels. Sterne und Bestzeiten bleiben im Browser gespeichert.</p>
+    <p data-lang="en">One star for arriving, two and three stars for good times – the targets are shown in each level’s result. Stars and best times are stored in your browser.</p>
+    <h3 data-en="About">Über das Spiel</h3>
+    <p class="small muted" data-lang="de">Rechtsdrall <span class="ver"></span> · läuft ganz im Browser, ohne Konto und ohne Server; gespeichert wird nur auf diesem Gerät. Grafik und Klänge entstehen im Programm. Quelltext (MIT-Lizenz): <a href="https://github.com/masa3418/rechtsdrall" target="_blank" rel="noopener">github.com/masa3418/rechtsdrall</a></p>
+    <p class="small muted" data-lang="en">Rechtsdrall <span class="ver"></span> · runs entirely in your browser, no account, no server; everything is stored on this device only. Graphics and sounds are generated by the program. Source code (MIT licence): <a href="https://github.com/masa3418/rechtsdrall" target="_blank" rel="noopener">github.com/masa3418/rechtsdrall</a></p>
+    <div class="row end"><button data-close data-en="Back">Zurück</button></div>
+  </div>
+</section>
+
+<!-- Einstellungen -->
+<section class="screen" id="scSettings">
+  <div class="card">
+    <h2 data-en="Settings">Einstellungen</h2>
+    <div class="set-row"><div><b data-en="Volume">Lautstärke</b><div class="set-d" data-en="Rolling sound and effects.">Rollgeräusch und Effekte.</div></div><input type="range" id="sVol" min="0" max="100" step="5" aria-label="Lautstärke" data-en-aria-label="Volume"></div>
+    <div class="set-row"><div><b data-en="Size of the control circle">Größe des Steuerkreises</b><div class="set-d" data-en="Finger and mouse: how far you have to drag for full push.">Finger und Maus: wie weit man für vollen Schub ziehen muss.</div></div><input type="range" id="sStick" min="30" max="110" step="2" aria-label="Größe des Steuerkreises" data-en-aria-label="Size of the control circle"></div>
+    <div class="set-row"><div><b data-en="Screen shake">Erschütterung</b><div class="set-d" data-en="The picture shakes briefly on hard hits.">Das Bild wackelt kurz bei harten Stößen.</div></div><input type="checkbox" id="sShake" aria-label="Erschütterung" data-en-aria-label="Screen shake"></div>
+    <div class="set-row"><div><b data-en="Language">Sprache</b><div class="set-d" data-en="Reloads the page.">Lädt die Seite neu.</div></div><button id="bLang2">🌐 <span id="bLangLbl2"></span></button></div>
+    <div class="set-special">
+      <div class="set-row"><div><b data-en="Unlock all levels">Alle Level freischalten</b><div class="set-d" data-en="For trying things out: every level can be chosen at once.">Zum Ausprobieren: Jedes Level ist sofort wählbar.</div></div><input type="checkbox" id="sUnlock" aria-label="Alle Level freischalten" data-en-aria-label="Unlock all levels"></div>
+      <div class="set-row"><div><b data-en="Reset everything">Alles zurücksetzen</b><div class="set-d" data-en="Deletes stars, best times and settings on this device.">Löscht Sterne, Bestzeiten und Einstellungen auf diesem Gerät.</div></div><button id="bReset" data-en="Reset …">Zurücksetzen …</button></div>
+    </div>
+    <div class="row end"><button data-close data-en="Back">Zurück</button></div>
+  </div>
+</section>
+
+<!-- Rückfrage -->
+<section class="screen" id="scConfirm" style="z-index:20">
+  <div class="card">
+    <h2 id="cTitle"></h2>
+    <p id="cText"></p>
+    <div class="row end"><button id="cNo" data-en="Cancel">Abbrechen</button><button class="primary" id="cYes"></button></div>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/level.js"></script>
+<script src="js/game.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/input.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

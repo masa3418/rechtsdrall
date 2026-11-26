@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Rechtsdrall",
+  "short_name": "Rechtsdrall",
+  "description": "Geschicklichkeitsspiel: Eine Kugel mit Drall zieht immer nach rechts – bring sie trotzdem ins Ziel.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1a1310",
+  "theme_color": "#241812",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

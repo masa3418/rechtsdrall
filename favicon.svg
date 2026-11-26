@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="k" cx="36%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".6" stop-color="#e6eaef"/>
+      <stop offset="1" stop-color="#98a1ac"/>
+    </radialGradient>
+  </defs>
+  <!-- Brett -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#8a5632"/>
+  <rect x="7" y="7" width="50" height="50" rx="9" fill="#e7cb9c"/>
+  <!-- Bahn der Kugel: ein Bogen nach rechts -->
+  <path d="M17 50C17 30 28 20 47 20" fill="none" stroke="#e2452f" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/>
+  <!-- Kugel mit Wirbel -->
+  <circle cx="34" cy="33" r="15" fill="url(#k)" stroke="#1c2028" stroke-width="2"/>
+  <path d="M34 33c4-1 8-5 8-11" fill="none" stroke="#e2452f" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M34 33c-4 1-8 5-8 11" fill="none" stroke="#e2452f" stroke-width="4.5" stroke-linecap="round"/>
+</svg>
