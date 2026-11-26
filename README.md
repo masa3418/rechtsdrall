@@ -13,9 +13,10 @@ No installation, no libraries, desktop and phone. The game is available in Engli
 
 ## Spielen
 
-- **Online:** https://masa3418.github.io/rechtsdrall/ (sobald GitHub Pages für dieses Repository eingeschaltet ist)
+- **Online:** https://masa3418.github.io/rechtsdrall/
 - **Offline:** unter [Releases](https://github.com/masa3418/rechtsdrall/releases/latest) die Datei `rechtsdrall-offline.html`
-  herunterladen und doppelklicken (sobald es einen Release gibt).
+  herunterladen und doppelklicken. Das ganze Spiel steckt in dieser einen Datei; es wird nichts installiert und
+  keine Internetverbindung gebraucht.
 - **Aus dem Quelltext:** Repository herunterladen und `index.html` doppelklicken.
 
 ## Regeln in Kürze

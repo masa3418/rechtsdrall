@@ -18,4 +18,5 @@ Erste spielbare Fassung.
 *English:* first playable version. A ball seen from above with spin: as it rolls it pulls to the right – the faster, the
 stronger. You steer it directly (keyboard, finger, mouse or gamepad) to the goal; your time earns up to three stars per level.
 Walls kick the ball to its right, holes and ember fields destroy it, red and blue fields raise and lower the spin – below zero
-it turns into left spin. 15 levels in three worlds, each fitting on one screen, on desktop and phone.
+it turns into left spin. 15 levels in three worlds, each fitting on one screen, on desktop and phone. A sound test in the
+settings lets you listen to every sound.

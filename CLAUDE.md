@@ -1,7 +1,8 @@
 # Rechtsdrall – Hinweise für Claude
 
 Geschicklichkeitsspiel im Browser: eine Kugel mit Drall, von oben gesehen, auf einem Spielfeld aus Feldern und Wänden.
-Repository: https://github.com/masa3418/rechtsdrall · Online (sobald GitHub Pages eingeschaltet ist): https://masa3418.github.io/rechtsdrall/
+Repository: https://github.com/masa3418/rechtsdrall · Online: https://masa3418.github.io/rechtsdrall/
+(GitHub Pages baut automatisch aus `main`, Root-Ordner, ca. 1 Minute nach dem Push).
 Technik und Arbeitsweise sind vom Schwesterprojekt Archipel (masa3418/archipel) übernommen.
 
 ## Zusammenarbeit
@@ -176,7 +177,8 @@ für Menschen auch so ist, muss das Spielen zeigen; die Schwierigkeitskurve ist 
 
 ## Bekannte Eigenheiten und offene Punkte
 
-- GitHub Pages muss der Nutzer für das Repository einschalten (Settings → Pages → Branch `main`, Ordner `/`).
+- In der Cloud-Sitzung darf Claude nur auf den Arbeitszweig pushen; nach `main` jedes Mal nur, wenn der Nutzer es ausdrücklich sagt
+  („auch nach main“). Erster Release: 0.1.0.
 - Noch nicht vorhanden: Musik, Erklärbilder zum Wandstoß in der Neuheiten-Karte (dort steht nur das Wandfeld), Steuern durch Neigen
   des Handys, ein Oberflächentest wie `tools/test-ui.js` in Archipel.
 - Lange Ersetzungen lieber als Skript im Scratchpad ausführen statt per `sed`/Heredoc.
