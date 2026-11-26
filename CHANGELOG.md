@@ -12,6 +12,7 @@ Erste spielbare Fassung.
 - **Felder:** Wände stoßen die Kugel aus ihrer Sicht nach rechts, Löcher und Glutfelder zerstören sie, rote Drallfelder erhöhen
   den Drall, blaue Gegendrallfelder senken ihn – unter null wird daraus Linksdrall, und die Wände stoßen nach links.
 - **15 Level in drei Welten** (Holzbrett, Schiefer, Nachtschicht), jedes passt auf einen Bildschirm – am PC wie auf dem Handy.
+- **Klangtest** in den Einstellungen: jeden Ton einzeln anhören, das Rollgeräusch mit Reglern für Tempo und Drall.
 - Deutsch und Englisch, Anleitung im Spiel, läuft ohne Installation im Browser und als einzelne Datei auch ohne Internet.
 
 *English:* first playable version. A ball seen from above with spin: as it rolls it pulls to the right – the faster, the

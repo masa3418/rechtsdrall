@@ -38,6 +38,13 @@ test('Aufbau: index.html, sw.js und der Ordner js/ nennen dieselben Skripte', ()
   eq(inSw.slice().sort(), inDir, 'Skripte in sw.js');
   eq(inHtml[0], 'js/data.js', 'data.js zuerst'); eq(inHtml[inHtml.length - 1], 'js/ui.js', 'ui.js zuletzt');
 });
+test('Aufbau: der Klangtest nennt jeden Ton aus sfx.js', () => {
+  const sfx = fs.readFileSync(path.join(root, 'js', 'sfx.js'), 'utf8'), ui = fs.readFileSync(path.join(root, 'js', 'ui.js'), 'utf8');
+  const made = [...sfx.match(/const SOUNDS = \{([\s\S]*?)\n  \};/)[1].matchAll(/^\s{4}(\w+)\(/gm)].map(m => m[1]).sort();
+  const shown = [...new Set([...ui.match(/const SOUND_TEST = \[([\s\S]*?)\n\];/)[1].matchAll(/^\s*\['(\w+)'/gm)].map(m => m[1]))].sort();
+  ok(made.length >= 10, 'Töne in sfx.js gefunden');
+  eq(shown, made, 'Töne im Klangtest');
+});
 test('Level: alle Pläne sind gültig (Rand zu, ein Start, ein Ziel, Weg vorhanden)', () => {
   ok(LEVELS.length >= 15, 'mindestens 15 Level');
   const ids = new Set();

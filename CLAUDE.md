@@ -67,9 +67,9 @@ Eigene Auslegungen, dem Nutzer genannt, von ihm noch nicht bestätigt (0.1.0):
 | `js/level.js` | Plan einlesen und prüfen `parseLevel`, `tileAt`, Wegsuche `findPath` (für den Testspieler) |
 | `js/game.js` | Regeln: `newRun`, `step` (ein Rechenschritt), Wände `collideWalls`, Verlust `die`/`retry`, Sterne `starsFor`, Fortschritt `PROG`/`recordResult`/`sanitizeProgress`, Testspieler `botInput`/`botRun`, Ereignisse `hooks` |
 | `js/gfx.js` | Zeichnen: Aussehen je Welt `THEMES`, ruhendes Feld `buildBoard`/`drawBoard`, Glut, Drallfelder, Ziel, Kugel `drawBall`, Effekte `fx…`, ein Bild `render`, Steuerkreis `drawStick`, Bilder für die Anleitung `tileIcon` |
-| `js/sfx.js` | Klang (Web Audio): `Sfx.play(name)`, Rollgeräusch `Sfx.roll(tempo, drall)`, Lautstärke |
+| `js/sfx.js` | Klang (Web Audio): `Sfx.play(name, beiwert)`, Töne in `SOUNDS`, Rollgeräusch `Sfx.roll(tempo, ausschlag)`, Lautstärke, Abmischung `FX_LEVEL`/`ROLL_LEVEL`/`HUM_LEVEL` |
 | `js/input.js` | Steuerung: Tastatur, Finger/Maus (wandernder Steuerkreis), Gamepad → `Input.read()` = `{ ux, uy }` |
-| `js/ui.js` | Oberfläche: Spielschleife `frame`, Kopfzeile, Fenster (Menü, Levelwahl, Neuheiten, Pause, Ergebnis, Anleitung, Einstellungen), `applyLang`, Start |
+| `js/ui.js` | Oberfläche: Spielschleife `frame`, Kopfzeile, Fenster (Menü, Levelwahl, Neuheiten, Pause, Ergebnis, Anleitung, Einstellungen, Klangtest `SOUND_TEST`), `applyLang`, Start |
 | `index.html` | Layout, CSS, alle Fenster |
 | `tools/serve.js` | Mini-Webserver für die Entwicklung (nur 127.0.0.1, Port 8765) |
 | `tools/test.js` | Regeltests ohne Browser: `node tools/test.js` (nicht im Release) |
@@ -122,7 +122,16 @@ Eigene Auslegungen, dem Nutzer genannt, von ihm noch nicht bestätigt (0.1.0):
 - **Steuerung** (input.js): Der Steuerkreis entsteht, wo Finger oder Maus aufsetzen, und wandert mit, wenn man über seinen Rand zieht
   (Größe in den Einstellungen). `Input.enable` ist nur im Spiel an. Esc: Die Oberfläche bekommt die Taste zuerst; hat sie sie verbraucht
   (`preventDefault`, z. B. Pause beenden), reagiert input.js nicht mehr – sonst hätte dieselbe Taste die Pause sofort wieder ausgelöst.
-- **Oberfläche** (ui.js): `mode` (title, levels, intro, play, pause, result, help, settings) bestimmt über `setMode`, welches Fenster
+- **Klangtest** (Wunsch des Nutzers; Einstellungen → Klangtest, Fenster `#scSound`, `SOUND_TEST` in ui.js): jeder Ton einzeln per ▶,
+  dazu das Rollgeräusch mit Reglern für Tempo und Drallstufe (`rollTest`; die Spielschleife ruft dann `Sfx.roll` mit den Reglerwerten).
+  Neuer Ton in `SOUNDS` (sfx.js) → auch in `SOUND_TEST` eintragen, ein Regeltest vergleicht beide Listen. Die ▶-Knöpfe und „Rollen“
+  geben keinen Klick dazu (`data-snd`).
+- **Abmischung** (sfx.js; beim Bau des Klangtests gemessen – ein Messgerät am Ausgang, Spitzenpegel bei voller Lautstärke): Anfangs war
+  das Rollen bei Höchsttempo 0,66 laut, die Effekte nur 0,03 … 0,21 – man hörte fast nur Rollen (dem Nutzer aufgefallen). Jetzt Effekte
+  über einen eigenen Regler `FX_LEVEL` 2 (Klick 0,06, Start/Drallfelder/Stern 0,17 … 0,21, Wandstoß 0,21 sanft bis 0,51 hart, Loch 0,42,
+  Glut 0,62), Rollen `ROLL_LEVEL` 0,08 (Tempo 4: 0,05, Tempo 7: 0,10), Sirren des Dralls `HUM_LEVEL` 0,035. Nichts übersteuert (< 1).
+  Wie es klingt, kann nur der Nutzer beurteilen – nach Änderungen an Tönen die Pegel wieder so messen.
+- **Oberfläche** (ui.js): `mode` (title, levels, intro, play, pause, result, help, settings, sound) bestimmt über `setMode`, welches Fenster
   offen ist. Neue Einstellungen kommen ins Fenster „Einstellungen“ (`.set-row` mit erklärendem Satz); Seltenes und Schummeleien in den
   gestrichelten Kasten `.set-special` (Alle Level freischalten, Zurücksetzen).
 
@@ -130,10 +139,10 @@ Eigene Auslegungen, dem Nutzer genannt, von ihm noch nicht bestätigt (0.1.0):
 
 1. Server starten: `node tools/serve.js .` → http://localhost:8765
 2. Syntax prüfen: `for f in js/*.js tools/*.js sw.js; do node --check $f; done`
-3. **Regeltests – vor jedem Commit, der Regeln, Level oder Aufbau ändert:** `node tools/test.js` (unter 1 s, 20 Tests): Drall
+3. **Regeltests – vor jedem Commit, der Regeln, Level oder Aufbau ändert:** `node tools/test.js` (unter 1 s, 21 Tests): Drall
    (Richtung, Stufen, Tempo), Wandstoß in alle vier Richtungen bei Rechts-, Links- und ohne Drall, Loch, Glut, Drallfelder, neuer Versuch,
    Ziel und Sterne, Fortschritt samt kaputten Speicherdaten, alle Levelpläne gültig, Testspieler schafft jedes Level, Skriptlisten in
-   `index.html`/`sw.js`/`js/` gleich. `node tools/test.js wand` = nur Tests mit dem Wort im Namen.
+   `index.html`/`sw.js`/`js/` gleich, Klangtest nennt jeden Ton. `node tools/test.js wand` = nur Tests mit dem Wort im Namen.
    Neue Regel, neuer Feldtyp oder behobener Fehler → Test ergänzen.
 4. Im Browser prüfen (Playwright ist in der Cloud-Umgebung vorhanden): Menüs, ein Level mit Tastatur, eines mit `AUTOPLAY`,
    Handy-Hochformat (390 × 844, Finger), Englisch, die Offline-Datei aus `dist/`. Wie das Spiel aussieht und sich anfühlt, prüft kein Test.

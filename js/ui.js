@@ -8,18 +8,18 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 
 // mode: was gerade zu sehen ist. Solange kein eigener Lauf offen ist, spielt im Hintergrund der Testspieler vor (S.demo).
-let mode = 'title';          // title | levels | intro | play | pause | result | help | settings
+let mode = 'title';          // title | levels | intro | play | pause | result | help | settings | sound
 let backTo = 'title';        // wohin „Zurück“ aus Anleitung und Einstellungen führt
 let acc = 0, last = 0, demoI = 0, demoWait = 0, resultTimer = 0, pendingDef = null;
 let AUTOPLAY = null;         // Entwicklungshilfe: AUTOPLAY = { speed: 3 } lässt den Testspieler das laufende Level spielen
-const SCREENS = { title: 'scTitle', levels: 'scLevels', intro: 'scIntro', pause: 'scPause', result: 'scResult', help: 'scHelp', settings: 'scSettings' };
+const SCREENS = { title: 'scTitle', levels: 'scLevels', intro: 'scIntro', pause: 'scPause', result: 'scResult', help: 'scHelp', settings: 'scSettings', sound: 'scSound' };
 const seen = new Set((store.get('seen', '') || '').split(',').filter(k => FEATURES[k]));
 
 function setMode(m) {
   mode = m;
   document.querySelectorAll('.screen').forEach(s => { if (s.id !== 'scConfirm') s.classList.toggle('on', s.id === SCREENS[m]); });
   Input.enable(m === 'play');
-  const inGame = !!S && !S.demo && (m === 'play' || m === 'pause' || m === 'result' || ((m === 'help' || m === 'settings') && backTo === 'pause'));
+  const inGame = !!S && !S.demo && (m === 'play' || m === 'pause' || m === 'result' || ((m === 'help' || m === 'settings' || m === 'sound') && backTo === 'pause'));
   $('hud').classList.toggle('hidden', !inGame);
   updateHint();
   const scr = $(SCREENS[m]);
@@ -138,6 +138,7 @@ function buildHelp() {
 }
 function openSub(m) { backTo = mode === 'pause' ? 'pause' : 'title'; setMode(m); }
 function goBack() {
+  if (mode === 'sound') { rollTest = false; syncSettings(); setMode('settings'); return; }
   if (mode === 'help' || mode === 'settings') setMode(backTo);
   else if (mode === 'levels' || mode === 'intro') { refreshTitle(); setMode('title'); }
 }
@@ -169,6 +170,41 @@ $('bReset').onclick = () => askConfirm(tt('Alles zurücksetzen?', 'Reset everyth
     try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('rechtsdrall-')) localStorage.removeItem(k); } } catch (e) {}
     location.reload();
   });
+
+// ---------------------------------------------------------------- Klangtest
+// Jeder Ton des Spiels einzeln (Einstellungen → Klangtest). Neue Töne aus sfx.js hier eintragen – ein Regeltest vergleicht die Listen.
+// [Name in Sfx, Beiwert (Tempo beim Stoß), Titel, wann man ihn hört]
+const SOUND_TEST = [
+  ['start', 0, tt('Start', 'Start'), tt('erster Lenkausschlag – die Zeit läuft', 'first push – the clock is running')],
+  ['kick', 3, tt('Wandstoß, sanft', 'Wall kick, gentle'), tt('die Wand stößt die Kugel zur Seite', 'the wall kicks the ball sideways')],
+  ['kick', 7, tt('Wandstoß, hart', 'Wall kick, hard'), tt('derselbe Stoß bei Höchsttempo', 'the same kick at top speed')],
+  ['bounce', 5, tt('Abprall', 'Bounce'), tt('ohne Drall prallt die Kugel nur zurück', 'with no spin the ball just bounces back')],
+  ['plus', 0, tt('Drallfeld', 'Spin field'), tt('eine Stufe mehr Drall', 'one step more spin')],
+  ['minus', 0, tt('Gegendrallfeld', 'Counter-spin field'), tt('eine Stufe weniger Drall', 'one step less spin')],
+  ['hole', 0, tt('Loch', 'Hole'), tt('die Kugel fällt hinein', 'the ball drops in')],
+  ['glut', 0, tt('Glutfeld', 'Ember field'), tt('die Kugel zerspringt', 'the ball shatters')],
+  ['finish', 0, tt('Ziel', 'Goal'), tt('angekommen', 'you made it')],
+  ['star', 0, tt('Stern', 'Star'), tt('je Stern im Ergebnis', 'one for each star in the result')],
+  ['record', 0, tt('Neue Bestzeit', 'New best time'), tt('im Ergebnis, wenn die alte Zeit unterboten ist', 'in the result when you beat your old time')],
+  ['click', 0, tt('Klick', 'Click'), tt('Knöpfe in den Fenstern', 'buttons in the windows')],
+];
+let rollTest = false;
+function syncSound() {
+  $('tVol').value = Math.round(Sfx.volume * 100);
+  $('bRoll').textContent = rollTest ? tt('■ Stopp', '■ Stop') : tt('▶ Rollen', '▶ Roll');
+  const v = +$('tSpeed').value, sp = +$('tSpin').value;
+  $('tSpeedOut').textContent = String(v).replace('.', tt(',', '.')) + ' / 7';
+  $('tSpinOut').textContent = sp > 0 ? '↻ ' + sp : sp < 0 ? '↺ ' + -sp : '0';
+}
+$('sndList').innerHTML = SOUND_TEST.map((s, i) => `<button data-snd="${i}" aria-label="${esc(s[2])}">▶</button><div><b>${esc(s[2])}</b><span class="muted small">${esc(s[3])}</span></div>`).join('');
+$('sndList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-snd]'); if (!b) return;
+  const s = SOUND_TEST[+b.dataset.snd]; Sfx.unlock(); Sfx.play(s[0], s[1]);
+});
+$('bSound').onclick = () => { rollTest = false; syncSound(); setMode('sound'); };
+$('bRoll').onclick = () => { Sfx.unlock(); rollTest = !rollTest; syncSound(); };
+$('tSpeed').oninput = $('tSpin').oninput = syncSound;
+$('tVol').oninput = e => Sfx.setVolume(e.target.value / 100);
 
 // ---------------------------------------------------------------- Sprache
 // Texte in index.html: data-en (englischer Inhalt), data-en-title / -aria-label; lange Absätze doppelt mit data-lang.
@@ -229,11 +265,11 @@ window.addEventListener('keydown', e => {
   if ($('scConfirm').classList.contains('on')) { if (e.code === 'Escape') $('cNo').click(); return; }
   if (e.code === 'Escape') {
     if (mode === 'pause') { resume(); e.preventDefault(); }
-    else if (mode === 'help' || mode === 'settings' || mode === 'levels' || mode === 'intro') { goBack(); e.preventDefault(); }
+    else if (mode === 'help' || mode === 'settings' || mode === 'levels' || mode === 'intro' || mode === 'sound') { goBack(); e.preventDefault(); }
     else if (mode === 'result') { quitToLevels(); e.preventDefault(); }
   } else if (e.code === 'KeyR' && mode === 'result') newAttempt();
 });
-document.addEventListener('click', e => { if (e.target.closest('button')) { Sfx.unlock(); Sfx.play('click'); } });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { Sfx.unlock(); if (!b.dataset.snd && b.id !== 'bRoll') Sfx.play('click'); } });
 document.addEventListener('pointerdown', () => Sfx.unlock(), { passive: true });
 
 // ---------------------------------------------------------------- Ereignisse der Regeln → Klang und Effekte
@@ -270,7 +306,8 @@ function frame(now) {
       drawStick(Input.stickView());
       Sfx.roll(S.ball.dead || S.done ? 0 : Math.hypot(S.ball.vx, S.ball.vy), S.ball.eff);
       if (!S.started) updateHint();
-    } else Sfx.roll(0, 0);
+    } else if (mode === 'sound' && rollTest) Sfx.roll(+$('tSpeed').value, +$('tSpin').value * +$('tSpeed').value / PHYS.vRef);
+    else Sfx.roll(0, 0);
     updateHud();
   }
   requestAnimationFrame(frame);

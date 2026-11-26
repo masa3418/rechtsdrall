@@ -5,7 +5,8 @@
 // Sfx.play(name) spielt einen Effekt, Sfx.roll(tempo, drall) regelt das Rollgeräusch der Kugel. Der Ton startet erst mit der ersten
 // Eingabe (Sfx.unlock) – vorher erlauben Browser keinen Klang.
 const Sfx = (() => {
-  let ac = null, master = null, noise = null, rollGain = null, rollFilt = null, hum = null, humGain = null;
+  let ac = null, master = null, fx = null, noise = null, rollGain = null, rollFilt = null, hum = null, humGain = null;
+  const FX_LEVEL = 2, ROLL_LEVEL = 0.08, HUM_LEVEL = 0.035;
   let volume = clamp(parseFloat(store.get('volume', '0.7')), 0, 1);
   if (!isFinite(volume)) volume = 0.7;
 
@@ -15,6 +16,9 @@ const Sfx = (() => {
     if (!AC) return;
     try { ac = new AC(); } catch (e) { ac = null; return; }
     master = ac.createGain(); master.gain.value = volume; master.connect(ac.destination);
+    // Abmischung (gemessen im Klangtest, Spitzenpegel bei voller Lautstärke): Effekte 0,2 … 0,4, Rollen bei Höchsttempo 0,1.
+    // Vorher war es umgekehrt (Rollen 0,66, Effekte 0,1 … 0,2) – das Rollen übertönte alles andere.
+    fx = ac.createGain(); fx.gain.value = FX_LEVEL; fx.connect(master);
     // Rauschen (2 s, wiederholt) für Rollen, Stöße und Zerspringen
     const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
     let last = 0;
@@ -34,9 +38,9 @@ const Sfx = (() => {
   function roll(speed, eff) {
     if (!ac) return;
     const t = ac.currentTime, s = clamp(speed / 7, 0, 1), e = clamp(Math.abs(eff) / 3, 0, 1);
-    rollGain.gain.setTargetAtTime(s * 0.5, t, 0.05);
+    rollGain.gain.setTargetAtTime(s * ROLL_LEVEL, t, 0.05);
     rollFilt.frequency.setTargetAtTime(160 + 900 * s, t, 0.05);
-    humGain.gain.setTargetAtTime(e * 0.07, t, 0.08);
+    humGain.gain.setTargetAtTime(e * HUM_LEVEL, t, 0.08);
     hum.frequency.setTargetAtTime(80 + 170 * e, t, 0.08);
   }
   // Bausteine: Ton mit Tonhöhenverlauf, Rauschstoß
@@ -44,13 +48,13 @@ const Sfx = (() => {
     const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.03);
+    o.connect(g); g.connect(fx); o.start(t); o.stop(t + dur + 0.03);
   }
   function burst(freq, q, dur, gain, at = 0, f1 = freq) {
     const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
     s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(freq, t); if (f1 !== freq) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
     g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.03);
+    s.connect(f); f.connect(g); g.connect(fx); s.start(t, Math.random()); s.stop(t + dur + 0.03);
   }
   const SOUNDS = {
     click() { tone('square', 660, 660, 0.04, 0.05); },
@@ -67,5 +71,5 @@ const Sfx = (() => {
     record() { [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, f, 0.2, 0.12, i * 0.06)); },
   };
   function play(name, p) { if (!ac || volume <= 0 || !SOUNDS[name]) return; try { SOUNDS[name](p); } catch (e) {} }
-  return { unlock, play, roll, setVolume, get volume() { return volume; } };
+  return { unlock, play, roll, setVolume, names: Object.keys(SOUNDS), get volume() { return volume; } };
 })();
