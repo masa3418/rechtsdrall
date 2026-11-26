@@ -11,6 +11,17 @@ im Programm erzeugt, es gibt keine Bild- oder Audiodateien.
 The ball has **spin**: as it rolls it pulls to the right – the faster, the stronger – and walls kick it off to its right.
 No installation, no libraries, desktop and phone. The game is available in English (language button in the main menu).
 
+![Rechtsdrall: drei Level nebeneinander – links schießt die Kugel mit vier Wandstößen durch die Spirale ins Ziel, in der Mitte zerspringt sie an einem Glutfeld und kommt im zweiten Versuch an, rechts machen zwei blaue Felder aus Rechtsdrall Linksdrall](docs/rechtsdrall.gif)
+
+*Drei Level, je eines aus jeder Welt.* **Links (Holzbrett):** Die Wände stoßen die Kugel aus ihrer Sicht nach rechts – mit vier
+Stößen fegt sie im Uhrzeigersinn durch die Spirale ins Ziel. **Mitte (Schiefer):** Der erste Versuch endet an einem Glutfeld, der
+zweite kommt an – vorbei an Löchern, Glut und roten Drallfeldern. **Rechts (Nachtschicht):** Zwei blaue Gegendrallfelder machen aus
+Rechtsdrall Linksdrall; Spur und Wirbel der Kugel werden blau, und die Wände stoßen jetzt nach links.
+
+*The scene:* three levels, one from each world. Left: walls kick the ball to its right – four kicks sweep it clockwise through the
+spiral into the goal. Centre: the first attempt ends on an ember field, the second one makes it. Right: two blue counter-spin
+fields turn right spin into left spin – trail and swirl turn blue, and walls now kick to the left.
+
 ## Spielen
 
 - **Online:** https://masa3418.github.io/rechtsdrall/
@@ -62,6 +73,12 @@ node tools/pack.js
 ```
 
 verpackt das Spiel in eine einzelne Datei (`dist/rechtsdrall-offline.html`) für einen Release.
+
+```bash
+node tools/readme-gif.js
+```
+
+nimmt das bewegte Bild oben neu auf (`docs/rechtsdrall.gif`; braucht Playwright und ffmpeg).
 
 Ein Level ist ein Plan aus Zeichen in `js/data.js` (`#` Wand, `.` Boden, `S` Start, `Z` Ziel, `o` Loch, `x` Glutfeld,
 `+` Drallfeld, `-` Gegendrallfeld) – neue Level lassen sich dort direkt eintragen. Mehr dazu in [CLAUDE.md](CLAUDE.md).

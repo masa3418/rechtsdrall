@@ -43,7 +43,8 @@ Eigene Auslegungen, dem Nutzer genannt, von ihm noch nicht bestätigt (0.1.0):
 
 - **Keine Abhängigkeiten, kein Build.** Reines HTML/CSS/JavaScript, klassische `<script>`-Tags
   (keine ES-Module), damit `index.html` auch per Doppelklick (`file://`) läuft.
-- **Keine Asset-Dateien.** Grafik (`gfx.js`) und Klänge (`sfx.js`) werden im Code erzeugt. Einzige Ausnahme: `favicon.svg` (auch App-Symbol).
+- **Keine Asset-Dateien.** Grafik (`gfx.js`) und Klänge (`sfx.js`) werden im Code erzeugt. Einzige Ausnahmen: `favicon.svg` (auch App-Symbol)
+  und `docs/rechtsdrall.gif` (bewegtes Bild im README – gehört nicht zum Spiel und nicht in den Release; `sw.js` fängt `docs/` nicht ab).
 - **Installierbare App nur online:** `manifest.webmanifest` und `sw.js` (Service Worker, „erst Netz, dann Zwischenspeicher“, aus Archipel
   übernommen) liegen im Repository für GitHub Pages, gehören aber **nicht** in den Release: `tools/pack.js` entfernt den Manifest-Verweis
   aus der Einzeldatei, ui.js meldet `sw.js` nur bei https/localhost an. Kommt ein Skript hinzu: in `index.html` **und** in `CORE` von
@@ -75,6 +76,7 @@ Eigene Auslegungen, dem Nutzer genannt, von ihm noch nicht bestätigt (0.1.0):
 | `tools/serve.js` | Mini-Webserver für die Entwicklung (nur 127.0.0.1, Port 8765) |
 | `tools/test.js` | Regeltests ohne Browser: `node tools/test.js` (nicht im Release) |
 | `tools/par.js` | Zeiten des Testspielers je Level → Zeitvorgaben (nicht im Release) |
+| `tools/readme-gif.js` | Nimmt `docs/rechtsdrall.gif` fürs README auf (Playwright + ffmpeg, nicht im Release) |
 | `tools/pack.js` | Verpackt die Offline-Fassung nach `dist/` (`rechtsdrall-offline.html`, Release-Text); `dist/` gehört nicht ins Repository |
 | `manifest.webmanifest`, `sw.js` | Installierbare App für die Online-Fassung (nicht im Release) |
 | `.github/workflows/tests.yml` | Syntaxprüfung und Regeltests bei jedem Push auf `main` und bei Pull Requests |
@@ -132,6 +134,16 @@ Eigene Auslegungen, dem Nutzer genannt, von ihm noch nicht bestätigt (0.1.0):
   über einen eigenen Regler `FX_LEVEL` 2 (Klick 0,06, Start/Drallfelder/Stern 0,17 … 0,21, Wandstoß 0,21 sanft bis 0,51 hart, Loch 0,42,
   Glut 0,62), Rollen `ROLL_LEVEL` 0,08 (Tempo 4: 0,05, Tempo 7: 0,10), Sirren des Dralls `HUM_LEVEL` 0,035. Nichts übersteuert (< 1).
   Wie es klingt, kann nur der Nutzer beurteilen – nach Änderungen an Tönen die Pegel wieder so messen.
+- **Bild im README** (Wunsch des Nutzers, wie bei Archipel; `tools/readme-gif.js` → `docs/rechtsdrall.gif`, 840 × 378, 10 s, 2,5 MB):
+  drei Level nebeneinander, Bild für Bild aufgenommen (Seite aus der Datei geöffnet, ihre Spielschleife angehalten, je Bild sechs
+  Rechenschritte und ein Foto der Leinwand – kein Bildschirmvideo). Links 1-5 mit einer Eingabefolge, die vier Wandstöße nutzt
+  (per Zufallssuche gefunden: schnellster Lauf mit vier Stößen, 5,4 s); Mitte 2-5, erster Versuch endet an der Glut, der zweite
+  kommt an; rechts 3-2 auf vorgegebenem Weg durch zwei Gegendrallfelder (`bot.fixed` in `botInput`: Weg nicht neu suchen).
+  Das Skript prüft, dass jede Szene wie geplant endet (Versuche, Wandstöße, Drall), und bricht sonst ab. **Nach Änderungen an Physik,
+  an diesen drei Leveln oder am Aussehen neu aufnehmen** (`NODE_PATH=$(npm root -g) node tools/readme-gif.js`, ca. 1 Minute) und den
+  Bildtext im README prüfen; ändert sich die Physik, verläuft die Eingabefolge links anders und muss neu gesucht werden. Achtung:
+  Die Folge wird mit herunterzählender Restzeit je Abschnitt abgespielt, genau wie bei der Suche – schon ein Rechenschritt Versatz
+  lässt die Kugel die Wand anders treffen. Kodierung (Messung im Skript): 16,7 Bilder/s, 128 Farben, ohne Körnung.
 - **Oberfläche** (ui.js): `mode` (title, levels, intro, play, pause, result, help, settings, sound) bestimmt über `setMode`, welches Fenster
   offen ist. Neue Einstellungen kommen ins Fenster „Einstellungen“ (`.set-row` mit erklärendem Satz); Seltenes und Schummeleien in den
   gestrichelten Kasten `.set-special` (Alle Level freischalten, Zurücksetzen).

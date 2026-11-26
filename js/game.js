@@ -211,7 +211,7 @@ function botInput(st, o = {}) {
   const far = Math.hypot(p[bot.i][0] - b.x, p[bot.i][1] - b.y);
   bot.stuck += P.dt;
   if (bot.stuck > 1) { if (Math.hypot(b.x - bot.lx, b.y - bot.ly) < 0.3) bot.replan = true; bot.stuck = 0; bot.lx = b.x; bot.ly = b.y; }
-  if (far > 1.7 || bot.replan) {
+  if ((far > 1.7 || bot.replan) && !bot.fixed) {       // fixed: vorgegebener Weg (Aufnahme fürs README), nicht neu suchen
     const np = findPath(L, { x: Math.floor(b.x), y: Math.floor(b.y) });
     if (np) { bot.path = p = np; bot.i = Math.min(1, np.length - 1); }
     bot.replan = false;
